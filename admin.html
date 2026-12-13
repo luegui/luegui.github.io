@@ -235,7 +235,7 @@ function renderRecados(){
         ? `<ul class="itens">${r.itens.map(i=>`<li><span>${i.qtd>1?i.qtd+"× ":""}${esc(i.nome)}</span><span>${brl(i.valor*i.qtd)}</span></li>`).join("")}
              <li class="tot"><span>Total</span><span>${brl(r.valor)}</span></li></ul>`
         : `<div class="presente">🎁 ${esc(r.presente_nome || "—")}${r.valor ? ` · <b>${brl(r.valor)}</b>` : ""}</div>`}
-      ${r.mensagem ? `<div class="texto">${esc(r.mensagem)}</div>` : `<div class="sem-msg">Sem recado</div>`}
+      ${r.mensagem && r.mensagem !== "(sem recado)" ? `<div class="texto">${esc(r.mensagem)}</div>` : `<div class="sem-msg">Sem recado</div>`}
       <div class="acoes">
         <button class="btn sm" onclick="marcarLido('${r.id}', ${!r.lido})">${r.lido?"Marcar como não lido":"Marcar como lido"}</button>
         <button class="btn sm danger" onclick="apagarRecado('${r.id}')">Excluir</button>

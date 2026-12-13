@@ -492,11 +492,16 @@ async function concluir(){
   const itens = CARRINHO.map(i=>({id:i.id, nome:i.nome, valor:i.valor, qtd:i.qtd}));
   if (sb){
     $("concluir").disabled = true; $("concluir").textContent = "Enviando…";
-    const { error } = await sb.from("recados").insert({
-      presente_id: CARRINHO.length===1 ? CARRINHO[0].id : null,
-      presente_nome: CARRINHO.map(i=>(i.qtd>1?i.qtd+"× ":"")+i.nome).join(", ").slice(0,1000),
-      valor: total, nome, mensagem, itens
-    });
+    const resumo = CARRINHO.map(i=>(i.qtd>1?i.qtd+"× ":"")+i.nome).join(", ");
+    const base = { presente_id: CARRINHO.length===1 ? CARRINHO[0].id : null, valor: total, nome };
+    let { error } = await sb.from("recados").insert({ ...base, presente_nome: resumo.slice(0,1000), mensagem, itens });
+    if (error){
+      // banco ainda sem o ajuste do carrinho (supabase-carrinho.sql): grava no formato antigo
+      console.warn("Gravando no formato antigo:", error.message);
+      ({ error } = await sb.from("recados").insert({ ...base,
+        presente_nome: resumo.length > 120 ? resumo.slice(0,117) + "…" : resumo,
+        mensagem: mensagem || "(sem recado)" }));
+    }
     $("concluir").disabled = false; $("concluir").textContent = "✅ Já fiz o Pix";
     if (error){ console.error(error); $("ckErro").textContent = "Não conseguimos registrar agora. Seu Pix não é afetado — tente de novo em instantes."; $("ckErro").hidden = false; return; }
   }
