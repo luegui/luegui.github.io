@@ -131,6 +131,11 @@ const CONFIG = {
   .hint{font-size:13px;color:var(--muted)}
   .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--sage-d);color:#fff;padding:10px 20px;border-radius:999px;font-size:14px;opacity:0;transition:.3s;z-index:60;pointer-events:none}
   .toast.show{opacity:1}
+  @media (max-width:640px){
+    header h1{font-size:clamp(46px,16vw,84px);line-height:.95}
+    header h1 span{display:block}
+    header h1 em{display:block;font-size:.55em;line-height:1.2}
+  }
   @media (max-width:560px){nav{gap:14px;font-size:11px}.countdown div{width:72px}}
 </style>
 </head>
