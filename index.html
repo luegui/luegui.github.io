@@ -35,9 +35,6 @@ const CONFIG = {
     cidade: "RIBEIRAO PRETO",        // cidade do titular (até 15 caracteres)
   },
 
-  // WhatsApp para confirmação de presença (só números, com DDI 55)
-  whatsapp: "5511999999999",
-  rsvpAte: "15 de agosto de 2027",
 
   // ---------- LISTA DE PRESENTES ----------
   presentes: [
@@ -114,7 +111,6 @@ const CONFIG = {
   .gift .v{flex-direction:column;align-items:flex-start;gap:2px} .gift .v b{white-space:nowrap}
   .gift .v span{white-space:nowrap;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--sage-d)}
   .gift.livre{background:var(--sage);color:#fff;border-color:var(--sage)} .gift.livre p,.gift.livre .v span{color:#eef1e8} .gift.livre .v b{color:#fff}
-  .rsvp{text-align:center}
   footer{text-align:center;padding:50px 20px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
   footer .serif{font-size:32px;color:var(--sage-d)}
   /* modal */
@@ -152,7 +148,7 @@ const CONFIG = {
 <body>
 
 <nav>
-  <a href="#historia">Nós</a><a href="#dia">O Dia</a><a href="#presentes">Presentes</a><a href="#rsvp">Presença</a>
+  <a href="#historia">Nós</a><a href="#dia">O Dia</a><a href="#presentes">Presentes</a>
 </nav>
 
 <header>
@@ -208,12 +204,6 @@ const CONFIG = {
   <div class="gifts" id="gifts"></div>
 </section>
 
-<section id="rsvp" class="rsvp">
-  <h2>Confirme sua presença</h2><div class="divider"></div>
-  <p class="sub">Pedimos que confirme até <b id="rsvpAte"></b>, pra gente caprichar em tudo.</p>
-  <a class="btn solid" id="rsvpBtn" target="_blank" rel="noopener">Confirmar pelo WhatsApp</a>
-</section>
-
 <footer><div class="serif" id="foot"></div><p>Com amor, e até lá!</p></footer>
 
 <div class="modal" id="modal" onclick="if(event.target===this)fecharModal()">
@@ -261,10 +251,7 @@ for (const [p,o] of [["c",CONFIG.cerimonia],["r",CONFIG.recepcao]].filter(x=>x[1
   $(p+"Nome").textContent=o.nome; $(p+"Hora").textContent=o.horario; $(p+"End").textContent=o.endereco; $(p+"Mapa").href=mapa(o.endereco);
 }
 $("dress").textContent = CONFIG.dressCode;
-$("rsvpAte").textContent = CONFIG.rsvpAte;
 $("foot").textContent = `${CONFIG.noivo1} & ${CONFIG.noivo2}`;
-const zap = msg => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`;
-$("rsvpBtn").href = zap(`Oi! Confirmo minha presença no casamento de ${CONFIG.noivo1} & ${CONFIG.noivo2} 🎉\nNome(s): `);
 { // Google Agenda
   const f = d => d.toISOString().replace(/[-:]|\.\d{3}/g,"");
   const fim = new Date(data.getTime()+7*3600e3);
