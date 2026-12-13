@@ -102,40 +102,80 @@ const CONFIG = {
   .dress{margin-top:22px;text-align:center;background:#f1ece2;border-radius:18px;padding:24px}
   .dress b{font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:600;color:var(--sage-d);display:block}
   .gifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
-  .gift{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:24px 20px;display:flex;flex-direction:column;cursor:pointer;transition:transform .2s, box-shadow .2s;text-align:left}
-  .gift:hover{transform:translateY(-4px);box-shadow:0 12px 30px -16px rgba(60,50,30,.35)}
+  .gift{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;transition:transform .2s, box-shadow .2s, border-color .2s;text-align:left;position:relative}
+  .gift:hover{transform:translateY(-3px);box-shadow:0 12px 30px -16px rgba(60,50,30,.35)}
+  .gift.no-carrinho{border-color:var(--sage);box-shadow:0 0 0 1px var(--sage)}
+  .gift .selo{position:absolute;top:12px;right:12px;background:var(--sage);color:#fff;font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;z-index:1}
   .gift .e{font-size:38px} .gift h3{font-size:22px;line-height:1.2;margin:10px 0 6px;font-weight:600}
   .gift p{font-size:14px;color:var(--muted);flex:1}
-  .gift .v{margin-top:14px;display:flex;justify-content:space-between;align-items:center}
-  .gift .v b{font-family:"Cormorant Garamond",serif;font-size:26px;color:var(--gold);font-weight:600}
-  .gift .v{flex-direction:column;align-items:flex-start;gap:2px} .gift .v b{white-space:nowrap}
-  .gift .v span{white-space:nowrap;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--sage-d)}
-  .gift.livre{background:var(--sage);color:#fff;border-color:var(--sage)} .gift.livre p,.gift.livre .v span{color:#eef1e8} .gift.livre .v b{color:#fff}
+  .gift .gimg{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block;margin-bottom:4px;background:#f1ece2}
+  .gift .preco{font-family:"Cormorant Garamond",serif;font-size:26px;color:var(--gold);font-weight:600;margin:12px 0 10px;white-space:nowrap}
+  .gift .add{width:100%;text-align:center}
+  .stepper{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--sage);border-radius:999px;overflow:hidden}
+  .stepper button{background:none;border:0;width:40px;height:38px;font-size:20px;color:var(--sage-d);cursor:pointer}
+  .stepper button:hover{background:#eef1e8}
+  .stepper span{font-weight:600;color:var(--sage-d)}
+  .gift.livre{background:var(--sage);color:#fff;border-color:var(--sage)} .gift.livre p{color:#eef1e8}
+  .gift.livre .livre-in{display:flex;align-items:center;gap:6px;border-bottom:2px solid #fff;margin:12px 0 10px;padding-bottom:2px}
+  .gift.livre .livre-in span{font:600 24px "Cormorant Garamond",serif}
+  .gift.livre .livre-in input{flex:1;min-width:0;width:100%;font:600 26px "Cormorant Garamond",serif;border:0;background:none;color:#fff;outline:none}
+  .gift.livre .livre-in input::placeholder{color:#dfe5d9}
+  .gift.livre .add{background:#fff;color:var(--sage-d);border-color:#fff} .gift.livre .add:hover{background:#eef1e8}
+
+  [hidden]{display:none!important}
+  /* barra flutuante do carrinho */
+  .carrinho-bar{position:fixed;left:50%;bottom:18px;transform:translate(-50%,140%);z-index:40;background:var(--sage-d);color:#fff;border:0;border-radius:999px;padding:12px 14px 12px 20px;display:flex;align-items:center;gap:14px;font:inherit;font-size:15px;cursor:pointer;box-shadow:0 14px 34px -12px rgba(40,50,35,.6);transition:transform .35s cubic-bezier(.2,.9,.3,1.2);white-space:nowrap;max-width:calc(100% - 24px)}
+  .carrinho-bar.on{transform:translate(-50%,0)}
+  .carrinho-bar.pulse{animation:pulse .4s}
+  @keyframes pulse{50%{transform:translate(-50%,0) scale(1.06)}}
+  .carrinho-bar b{font-family:"Cormorant Garamond",serif;font-size:22px;font-weight:600}
+  .carrinho-bar .ir{background:#fff;color:var(--sage-d);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600}
+
+  /* gaveta do checkout */
+  .gaveta-fundo{position:fixed;inset:0;background:rgba(40,35,28,.5);z-index:50;opacity:0;pointer-events:none;transition:opacity .25s}
+  .gaveta-fundo.open{opacity:1;pointer-events:auto}
+  .gaveta{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--paper);z-index:51;transform:translateX(100%);transition:transform .3s ease;display:flex;flex-direction:column}
+  .gaveta.open{transform:none}
+  .g-topo{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+  .g-topo h3{flex:1;font-size:28px;color:var(--sage-d)}
+  .g-topo .close{position:static}
+  .passos{display:flex;gap:6px;padding:12px 22px 0;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .passos span{flex:1;border-top:3px solid var(--line);padding-top:6px}
+  .passos span.on{border-color:var(--sage);color:var(--sage-d);font-weight:600}
+  .g-corpo{flex:1;overflow:auto;padding:18px 22px}
+  .g-rodape{border-top:1px solid var(--line);padding:16px 22px;display:flex;flex-direction:column;gap:10px}
+  .g-total{display:flex;justify-content:space-between;align-items:baseline}
+  .g-total b{font-family:"Cormorant Garamond",serif;font-size:32px;color:var(--gold);font-weight:600}
+  .g-rodape .btn{width:100%;text-align:center}
+  .close{background:none;border:0;font-size:28px;cursor:pointer;color:var(--muted);line-height:1}
+  .linha{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+  .linha .th{width:54px;height:54px;border-radius:10px;background:#f1ece2;display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden;flex-shrink:0}
+  .linha .th img{width:100%;height:100%;object-fit:cover}
+  .linha .nm{flex:1;min-width:0;font-size:14px;font-weight:600;line-height:1.3}
+  .linha .nm small{display:block;font-weight:300;color:var(--muted)}
+  .linha .stepper{border-color:var(--line)} .linha .stepper button{width:30px;height:30px;font-size:17px}
+  .linha .stepper span{min-width:18px;text-align:center;font-size:14px}
+  .linha .rm{background:none;border:0;color:var(--muted);cursor:pointer;font-size:12px;text-decoration:underline;margin-top:4px;padding:0}
+  .vazio{text-align:center;color:var(--muted);padding:40px 0}
+  .vazio .e{font-size:46px;display:block;margin-bottom:8px}
+  .campo label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+  .campo input,.campo textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;font-size:15px;background:var(--cream);color:var(--ink);resize:vertical}
+  .campo input:focus,.campo textarea:focus{outline:2px solid var(--sage);outline-offset:-1px}
+  .resumo{background:#f6f1e7;border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:6px}
+  .resumo div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+  .pagar{text-align:center}
+  .pagar .valor{font-family:"Cormorant Garamond",serif;font-size:44px;color:var(--gold);font-weight:600;line-height:1.1}
+  #qr{margin:10px auto;width:220px;height:220px} #qr svg,#qr img{width:100%;height:100%}
+  .copia{display:flex;gap:8px;margin:12px 0}
+  .copia input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px;font:12px monospace;color:var(--muted);background:var(--cream)}
+  .hint{font-size:13px;color:var(--muted)}
+  .erro{color:#a24b3b;font-size:13px}
+  .obrigado{text-align:center;padding:30px 0}
+  .obrigado .e{font-size:60px}
+  .obrigado h4{font-family:"Cormorant Garamond",serif;font-size:34px;font-weight:400;color:var(--sage-d);margin:10px 0}
   footer{text-align:center;padding:50px 20px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
   footer .serif{font-size:32px;color:var(--sage-d)}
-  /* modal */
-  .modal{position:fixed;inset:0;background:rgba(40,35,28,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
-  .modal.open{display:flex}
-  .box{background:var(--paper);border-radius:22px;max-width:420px;width:100%;padding:30px 26px;text-align:center;position:relative;max-height:94vh;overflow:auto;animation:pop .25s ease}
-  @keyframes pop{from{transform:scale(.94);opacity:0}}
-  .close{position:absolute;top:12px;right:16px;background:none;border:0;font-size:26px;cursor:pointer;color:var(--muted)}
-  .box h3{font-size:28px;color:var(--sage-d);line-height:1.15}
-  .box .valor{font-family:"Cormorant Garamond",serif;font-size:40px;color:var(--gold);font-weight:600;margin:6px 0}
-  #qr{margin:10px auto;width:230px;height:230px} #qr svg,#qr img{width:100%;height:100%}
-  .copia{display:flex;gap:8px;margin:14px 0}
-  .copia input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px;font:12px monospace;color:var(--muted);background:var(--cream)}
-  .livre-in{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px 0}
-  .livre-in input{width:140px;font:600 30px "Cormorant Garamond",serif;text-align:center;border:0;border-bottom:2px solid var(--gold);background:none;color:var(--ink);outline:none}
-  .hint{font-size:13px;color:var(--muted)}
-  .gift .gimg{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block;margin-bottom:4px;background:#f1ece2}
-  .mimg{width:140px;aspect-ratio:1;object-fit:cover;border-radius:16px;display:block;margin:0 auto 8px}
-  .recado{border-top:1px solid var(--line);margin-top:18px;padding-top:16px;text-align:left}
-  .recado h4{font-family:"Cormorant Garamond",serif;font-size:22px;font-weight:600;color:var(--sage-d);text-align:center;margin-bottom:10px}
-  .recado input,.recado textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px;background:var(--cream);color:var(--ink);margin-bottom:8px;resize:vertical}
-  .recado input:focus,.recado textarea:focus{outline:2px solid var(--sage);outline-offset:-1px}
-  .recado .btn{width:100%}
-  .recado .ok{text-align:center;color:var(--sage-d);padding:10px 0}
-  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--sage-d);color:#fff;padding:10px 20px;border-radius:999px;font-size:14px;opacity:0;transition:.3s;z-index:60;pointer-events:none}
+  .toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:var(--sage-d);color:#fff;padding:10px 20px;border-radius:999px;font-size:14px;opacity:0;transition:.3s;z-index:60;pointer-events:none}
   .toast.show{opacity:1}
   @media (max-width:640px){
     header h1{font-size:clamp(46px,16vw,84px);line-height:.95}
@@ -200,33 +240,66 @@ const CONFIG = {
 
 <section id="presentes">
   <h2>Lista de presentes</h2><div class="divider"></div>
-  <p class="sub">Sua presença já é o maior presente. Mas se quiser nos mimar, escolha uma experiência abaixo — o pagamento cai direto no nosso Pix 💚</p>
+  <p class="sub">Sua presença já é o maior presente. Mas se quiser nos mimar, monte seu carrinho com as experiências abaixo e finalize com um único Pix, direto pra gente 💚</p>
   <div class="gifts" id="gifts"></div>
 </section>
 
 <footer><div class="serif" id="foot"></div><p>Com amor, e até lá!</p></footer>
 
-<div class="modal" id="modal" onclick="if(event.target===this)fecharModal()">
-  <div class="box">
-    <button class="close" onclick="fecharModal()" aria-label="Fechar">×</button>
-    <img class="mimg" id="mImg" alt="" style="display:none">
-    <div style="font-size:42px" id="mEmoji"></div>
-    <h3 id="mNome"></h3>
-    <div id="mValorWrap"><div class="valor" id="mValor"></div></div>
-    <div class="livre-in" id="mLivre" style="display:none"><span class="serif" style="font-size:30px">R$</span><input id="livreVal" type="number" min="1" step="1" placeholder="0" inputmode="decimal"></div>
+<button class="carrinho-bar" id="carBar" onclick="abrirGaveta()" aria-label="Abrir carrinho">
+  🛒 <span id="carQtd">0 presentes</span> · <b id="carTotal">R$ 0,00</b> <span class="ir">Finalizar →</span>
+</button>
+
+<div class="gaveta-fundo" id="gFundo" onclick="fecharGaveta()"></div>
+<aside class="gaveta" id="gaveta" aria-label="Carrinho de presentes">
+  <div class="g-topo"><h3 id="gTitulo">Seu carrinho</h3><button class="close" onclick="fecharGaveta()" aria-label="Fechar">×</button></div>
+  <div class="passos" id="passos"><span data-p="carrinho">1 · Carrinho</span><span data-p="dados">2 · Recado</span><span data-p="pagar">3 · Pix</span></div>
+
+  <!-- passo 1: carrinho -->
+  <div class="g-corpo" data-passo="carrinho"><div id="linhas"></div></div>
+  <div class="g-rodape" data-passo="carrinho">
+    <div class="g-total"><span>Total</span><b id="t1">R$ 0,00</b></div>
+    <button class="btn solid" id="irDados" onclick="irPasso('dados')">Continuar</button>
+    <button class="btn" onclick="fecharGaveta()">Escolher mais presentes</button>
+  </div>
+
+  <!-- passo 2: dados + recado -->
+  <form class="g-corpo campo" data-passo="dados" id="dadosForm" onsubmit="event.preventDefault();irPasso('pagar')">
+    <div class="resumo" id="resumo"></div>
+    <label for="ckNome">Seu nome *</label>
+    <input id="ckNome" maxlength="80" required autocomplete="name" placeholder="Como os noivos te conhecem">
+    <label for="ckMsg">Recado para os noivos (opcional)</label>
+    <textarea id="ckMsg" maxlength="1000" rows="5" placeholder="Escreva uma mensagem com carinho…"></textarea>
+  </form>
+  <div class="g-rodape" data-passo="dados">
+    <div class="g-total"><span>Total</span><b id="t2">R$ 0,00</b></div>
+    <button class="btn solid" type="submit" form="dadosForm">Ir para o pagamento</button>
+    <button class="btn" onclick="irPasso('carrinho')">Voltar</button>
+  </div>
+
+  <!-- passo 3: pagamento -->
+  <div class="g-corpo pagar" data-passo="pagar">
+    <p class="hint">Valor total</p>
+    <div class="valor" id="t3">R$ 0,00</div>
     <div id="qr"></div>
     <p class="hint">Abra o app do seu banco, escolha <b>Pix → Ler QR Code</b><br>ou use o <b>Pix Copia e Cola</b>:</p>
-    <div class="copia"><input id="pixCode" readonly><button class="btn solid" onclick="copiar()">Copiar</button></div>
-    <form class="recado" id="recadoForm" style="display:none">
-      <h4>💌 Deixe um recado pra gente</h4>
-      <input id="rcNome" maxlength="80" placeholder="Seu nome" required autocomplete="name">
-      <textarea id="rcMsg" maxlength="1000" rows="3" placeholder="Escreva sua mensagem com carinho…" required></textarea>
-      <button class="btn solid" type="submit" id="rcBtn">Enviar recado</button>
-      <p class="hint" id="rcErro" style="color:#a24b3b;display:none;margin-top:6px"></p>
-    </form>
-    <div class="recado ok" id="recadoOk" style="display:none">💚 Recado enviado! Obrigado pelo carinho.</div>
+    <div class="copia"><input id="pixCode" readonly aria-label="Código Pix copia e cola"><button class="btn solid" onclick="copiar()">Copiar</button></div>
+    <p class="hint">O Pix cai direto na conta de <b id="titular"></b>.</p>
   </div>
-</div>
+  <div class="g-rodape" data-passo="pagar">
+    <p class="erro" id="ckErro" hidden></p>
+    <button class="btn solid" id="concluir" onclick="concluir()">✅ Já fiz o Pix</button>
+    <button class="btn" onclick="irPasso('dados')">Voltar</button>
+  </div>
+
+  <!-- fim -->
+  <div class="g-corpo obrigado" data-passo="fim">
+    <div class="e">💚</div>
+    <h4>Muito obrigado!</h4>
+    <p id="obrigadoTxt"></p>
+    <p style="margin-top:24px"><button class="btn solid" onclick="fecharGaveta()">Voltar ao site</button></p>
+  </div>
+</aside>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -301,73 +374,145 @@ function renderQR(code){
   $("pixCode").value = code;
 }
 
-/* ---------- lista de presentes ---------- */
+/* ---------- lista de presentes + carrinho ---------- */
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const sb = (window.SUPABASE_URL && window.SUPABASE_ANON_KEY && window.supabase)
   ? window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY) : null;
-let PRESENTES = CONFIG.presentes.map(g => ({...g, id:null, imagem:null}));
-let atual = null;
+let PRESENTES = CONFIG.presentes.map((g,i) => ({...g, id:"local"+i, imagem:null}));
+let CARRINHO = [];   // {key, id, nome, emoji, imagem, valor, qtd}
+try { CARRINHO = JSON.parse(localStorage.getItem("carrinho") || "[]"); } catch { CARRINHO = []; }
+const salvarCarrinho = () => { try { localStorage.setItem("carrinho", JSON.stringify(CARRINHO)); } catch {} };
+const totalCarrinho = () => CARRINHO.reduce((s,i)=>s + i.valor*i.qtd, 0);
+const qtdCarrinho = () => CARRINHO.reduce((s,i)=>s + i.qtd, 0);
+const titulo = s => s.toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase());
 
 function renderGifts(){
-  $("gifts").innerHTML = PRESENTES.map((g,i)=>`
-    <button class="gift" onclick="abrir(${i})">
+  $("gifts").innerHTML = PRESENTES.map(g=>{
+    const item = CARRINHO.find(c=>c.key===g.id);
+    return `
+    <div class="gift ${item?"no-carrinho":""}">
+      ${item ? `<span class="selo">✓ ${item.qtd > 1 ? item.qtd+"×" : "no carrinho"}</span>` : ""}
       ${g.imagem ? `<img class="gimg" src="${esc(g.imagem)}" alt="" loading="lazy">` : `<div class="e">${esc(g.emoji)}</div>`}
       <h3>${esc(g.nome)}</h3><p>${esc(g.desc)}</p>
-      <div class="v"><b>${brl(Number(g.valor))}</b><span>Presentear →</span></div>
-    </button>`).join("") + `
-    <button class="gift livre" onclick="abrir(-1)">
+      <div class="preco">${brl(Number(g.valor))}</div>
+      ${item
+        ? `<div class="stepper"><button onclick="mudarQtd('${g.id}',-1)" aria-label="Menos">−</button><span>${item.qtd}</span><button onclick="mudarQtd('${g.id}',1)" aria-label="Mais">+</button></div>`
+        : `<button class="btn add" onclick="adicionar('${g.id}')">Adicionar 🛒</button>`}
+    </div>`}).join("") + `
+    <div class="gift livre">
       <div class="e">💝</div><h3>Valor do coração</h3><p>Escolha você quanto quer dar. Todo carinho conta!</p>
-      <div class="v"><b>R$ ?</b><span>Presentear →</span></div>
-    </button>`;
+      <div class="livre-in"><span>R$</span><input id="livreVal" type="number" min="1" step="1" placeholder="0" inputmode="decimal" aria-label="Valor livre em reais"></div>
+      <button class="btn add" onclick="adicionarLivre()">Adicionar 🛒</button>
+    </div>`;
+  $("livreVal").addEventListener("keydown", e=>{ if (e.key==="Enter") adicionarLivre(); });
 }
+function renderCarrinho(){
+  const q = qtdCarrinho(), t = totalCarrinho();
+  $("carQtd").textContent = q + (q===1 ? " presente" : " presentes");
+  $("carTotal").textContent = brl(t);
+  $("carBar").classList.toggle("on", q>0 && !$("gaveta").classList.contains("open"));
+  ["t1","t2","t3"].forEach(id => $(id).textContent = brl(t));
+  $("irDados").disabled = q===0;
+  $("linhas").innerHTML = q===0
+    ? `<div class="vazio"><span class="e">🛒</span>Seu carrinho está vazio.<br>Escolha um presente na lista!</div>`
+    : CARRINHO.map(i=>`
+      <div class="linha">
+        <div class="th">${i.imagem ? `<img src="${esc(i.imagem)}" alt="">` : esc(i.emoji)}</div>
+        <div class="nm">${esc(i.nome)}<small>${brl(i.valor)}${i.qtd>1 ? ` × ${i.qtd} = ${brl(i.valor*i.qtd)}` : ""}</small>
+          <button class="rm" onclick="remover('${esc(i.key)}')">remover</button></div>
+        <div class="stepper"><button onclick="mudarQtd('${esc(i.key)}',-1)" aria-label="Menos">−</button><span>${i.qtd}</span><button onclick="mudarQtd('${esc(i.key)}',1)" aria-label="Mais">+</button></div>
+      </div>`).join("");
+}
+function atualizar(){ salvarCarrinho(); renderGifts(); renderCarrinho(); }
+function pulsar(){ const b=$("carBar"); b.classList.remove("pulse"); void b.offsetWidth; b.classList.add("pulse"); }
+function adicionar(id){
+  const g = PRESENTES.find(p=>p.id===id); if (!g) return;
+  const it = CARRINHO.find(c=>c.key===id);
+  if (it) it.qtd++; else CARRINHO.push({key:id, id: String(id).startsWith("local") ? null : id, nome:g.nome, emoji:g.emoji, imagem:g.imagem, valor:Number(g.valor), qtd:1});
+  atualizar(); pulsar(); toast(`${g.emoji} Adicionado ao carrinho`);
+}
+function adicionarLivre(){
+  const v = Math.round((parseFloat(String($("livreVal").value).replace(",","."))||0)*100)/100;
+  if (!(v >= 1)){ toast("Digite um valor a partir de R$ 1"); $("livreVal").focus(); return; }
+  CARRINHO.push({key:"livre"+Date.now(), id:null, nome:"Valor do coração", emoji:"💝", imagem:null, valor:v, qtd:1});
+  atualizar(); pulsar(); toast("💝 Adicionado ao carrinho");
+}
+function mudarQtd(key, d){
+  const it = CARRINHO.find(c=>c.key===key); if (!it) return;
+  it.qtd += d; if (it.qtd <= 0) CARRINHO = CARRINHO.filter(c=>c!==it);
+  atualizar();
+}
+function remover(key){ CARRINHO = CARRINHO.filter(c=>c.key!==key); atualizar(); }
+
 async function carregarPresentes(){
   if (sb){
     const { data, error } = await sb.from("presentes").select("*").eq("ativo", true).order("ordem");
     if (!error && data) PRESENTES = data.map(p => ({id:p.id, emoji:p.emoji, nome:p.nome, desc:p.descricao, valor:Number(p.valor), imagem:p.imagem_url}));
     else console.warn("Supabase indisponível, usando lista local", error);
   }
-  renderGifts();
-}
-carregarPresentes();
-
-function abrir(i){
-  const livre = i<0;
-  atual = livre ? {id:null, emoji:"💝", nome:"Valor do coração", valor:0} : {...PRESENTES[i]};
-  $("mImg").style.display = atual.imagem ? "" : "none"; if (atual.imagem) $("mImg").src = atual.imagem;
-  $("mEmoji").style.display = atual.imagem ? "none" : "";
-  $("mEmoji").textContent = atual.emoji; $("mNome").textContent = atual.nome;
-  $("mValorWrap").style.display = livre?"none":""; $("mLivre").style.display = livre?"flex":"none";
-  $("mValor").textContent = brl(atual.valor);
-  if (livre){ $("livreVal").value=""; renderQR(pixPayload(0,"PRESENTE")); setTimeout(()=>$("livreVal").focus(),50); }
-  else renderQR(pixPayload(atual.valor,"PRESENTE"+(i+1)));
-  // recado: só aparece se o banco estiver configurado
-  $("recadoForm").style.display = sb ? "" : "none"; $("recadoOk").style.display = "none";
-  $("rcMsg").value = ""; $("rcErro").style.display = "none";
-  $("modal").classList.add("open"); document.body.style.overflow="hidden";
-}
-$("livreVal").addEventListener("input",e=>{
-  const v = parseFloat(String(e.target.value).replace(",","."))||0;
-  atual.valor = v; renderQR(pixPayload(v,"PRESENTE"));
-});
-$("recadoForm").addEventListener("submit", async e=>{
-  e.preventDefault();
-  const nome = $("rcNome").value.trim(), mensagem = $("rcMsg").value.trim();
-  if (!nome || !mensagem) return;
-  $("rcBtn").disabled = true; $("rcBtn").textContent = "Enviando…"; $("rcErro").style.display = "none";
-  const { error } = await sb.from("recados").insert({
-    presente_id: atual.id, presente_nome: atual.nome, valor: atual.valor || null, nome, mensagem
+  // atualiza o carrinho salvo: tira presentes que não existem mais e corrige preços/fotos
+  CARRINHO = CARRINHO.filter(c => c.key.startsWith("livre") || PRESENTES.some(p=>p.id===c.key)).map(c => {
+    const p = PRESENTES.find(x=>x.id===c.key);
+    return p ? {...c, nome:p.nome, emoji:p.emoji, imagem:p.imagem, valor:Number(p.valor)} : c;
   });
-  $("rcBtn").disabled = false; $("rcBtn").textContent = "Enviar recado";
-  if (error){ $("rcErro").textContent = "Não conseguimos enviar agora. Tente de novo em instantes."; $("rcErro").style.display = ""; console.error(error); return; }
-  $("recadoForm").style.display = "none"; $("recadoOk").style.display = "";
-});
-function fecharModal(){ $("modal").classList.remove("open"); document.body.style.overflow=""; }
-document.addEventListener("keydown",e=>{ if(e.key==="Escape") fecharModal(); });
+  atualizar();
+}
+
+/* ---------- gaveta / checkout ---------- */
+let passo = "carrinho";
+function irPasso(p){
+  if (p!=="carrinho" && p!=="fim" && qtdCarrinho()===0) p = "carrinho";
+  passo = p;
+  document.querySelectorAll("[data-passo]").forEach(el => el.hidden = el.dataset.passo !== p);
+  $("passos").hidden = p==="fim";
+  const ordem = ["carrinho","dados","pagar"];
+  document.querySelectorAll("#passos span").forEach(s => s.classList.toggle("on", ordem.indexOf(s.dataset.p) <= ordem.indexOf(p)));
+  $("gTitulo").textContent = {carrinho:"Seu carrinho", dados:"Deixe um recado", pagar:"Pagamento via Pix", fim:"Presente enviado"}[p];
+  if (p==="dados"){
+    $("resumo").innerHTML = CARRINHO.map(i=>`<div><span>${i.qtd>1?i.qtd+"× ":""}${esc(i.nome)}</span><span>${brl(i.valor*i.qtd)}</span></div>`).join("");
+    setTimeout(()=>$("ckNome").focus(), 300);
+  }
+  if (p==="pagar"){ renderQR(pixPayload(totalCarrinho(), "CASAMENTO")); $("ckErro").hidden = true; }
+}
+function abrirGaveta(){
+  irPasso("carrinho");
+  $("gaveta").classList.add("open"); $("gFundo").classList.add("open");
+  document.body.style.overflow = "hidden"; renderCarrinho();
+}
+function fecharGaveta(){
+  $("gaveta").classList.remove("open"); $("gFundo").classList.remove("open");
+  document.body.style.overflow = ""; renderCarrinho();
+}
+document.addEventListener("keydown", e=>{ if (e.key==="Escape") fecharGaveta(); });
+
+async function concluir(){
+  const nome = $("ckNome").value.trim(), mensagem = $("ckMsg").value.trim();
+  if (!nome){ irPasso("dados"); return; }
+  const total = Math.round(totalCarrinho()*100)/100;
+  const itens = CARRINHO.map(i=>({id:i.id, nome:i.nome, valor:i.valor, qtd:i.qtd}));
+  if (sb){
+    $("concluir").disabled = true; $("concluir").textContent = "Enviando…";
+    const { error } = await sb.from("recados").insert({
+      presente_id: CARRINHO.length===1 ? CARRINHO[0].id : null,
+      presente_nome: CARRINHO.map(i=>(i.qtd>1?i.qtd+"× ":"")+i.nome).join(", ").slice(0,1000),
+      valor: total, nome, mensagem, itens
+    });
+    $("concluir").disabled = false; $("concluir").textContent = "✅ Já fiz o Pix";
+    if (error){ console.error(error); $("ckErro").textContent = "Não conseguimos registrar agora. Seu Pix não é afetado — tente de novo em instantes."; $("ckErro").hidden = false; return; }
+  }
+  $("obrigadoTxt").textContent = `${titulo(nome.split(" ")[0])}, seu presente de ${brl(total)} foi registrado. ${CONFIG.noivo1} e ${CONFIG.noivo2} vão adorar!`;
+  CARRINHO = []; $("ckMsg").value = ""; atualizar(); irPasso("fim");
+}
 function copiar(){
   const t=$("pixCode").value;
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{$("pixCode").select();document.execCommand("copy")});
-  const el=$("toast"); el.textContent="Código Pix copiado! Cole no app do seu banco 💚"; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2500);
+  toast("Código Pix copiado! Cole no app do seu banco 💚");
 }
+function toast(msg){ const el=$("toast"); el.textContent=msg; el.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("show"),2200); }
+
+$("titular").textContent = titulo(CONFIG.pix.nome);
+irPasso("carrinho");
+carregarPresentes();
 </script>
 </body>
 </html>

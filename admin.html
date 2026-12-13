@@ -56,6 +56,11 @@
   .recado .presente{font-size:13px;color:var(--sage-d);margin:2px 0 8px}
   .recado .presente b{color:var(--gold)}
   .recado .texto{white-space:pre-wrap;font-family:"Cormorant Garamond",serif;font-size:20px;line-height:1.4}
+  .itens{list-style:none;background:#f6f1e7;border-radius:10px;padding:8px 12px;margin:6px 0 10px;font-size:14px}
+  .itens li{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+  .itens li span:last-child{color:var(--gold);font-weight:600;white-space:nowrap}
+  .itens li.tot{border-top:1px solid var(--line);margin-top:4px;padding-top:6px;font-weight:600}
+  .sem-msg{font-size:13px;color:var(--muted);font-style:italic}
   .recado .acoes{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
 
   .item{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;display:flex;gap:14px;align-items:center}
@@ -124,7 +129,7 @@
   <main>
     <section id="tab-recados">
       <div class="stats">
-        <div class="stat"><b id="stTotal">0</b><span>Recados</span></div>
+        <div class="stat"><b id="stTotal">0</b><span>Presentes recebidos</span></div>
         <div class="stat"><b id="stNovos">0</b><span>Não lidos</span></div>
         <div class="stat"><b id="stSoma">R$ 0</b><span>Valor informado</span></div>
       </div>
@@ -226,8 +231,11 @@ function renderRecados(){
     <div class="recado ${r.lido?"":"novo"}">
       <div class="topo"><span class="quem">${esc(r.nome)}</span>
         <span class="quando">${new Date(r.criado_em).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})}</span></div>
-      <div class="presente">🎁 ${esc(r.presente_nome || "—")}${r.valor ? ` · <b>${brl(r.valor)}</b>` : ""}</div>
-      <div class="texto">${esc(r.mensagem)}</div>
+      ${Array.isArray(r.itens) && r.itens.length
+        ? `<ul class="itens">${r.itens.map(i=>`<li><span>${i.qtd>1?i.qtd+"× ":""}${esc(i.nome)}</span><span>${brl(i.valor*i.qtd)}</span></li>`).join("")}
+             <li class="tot"><span>Total</span><span>${brl(r.valor)}</span></li></ul>`
+        : `<div class="presente">🎁 ${esc(r.presente_nome || "—")}${r.valor ? ` · <b>${brl(r.valor)}</b>` : ""}</div>`}
+      ${r.mensagem ? `<div class="texto">${esc(r.mensagem)}</div>` : `<div class="sem-msg">Sem recado</div>`}
       <div class="acoes">
         <button class="btn sm" onclick="marcarLido('${r.id}', ${!r.lido})">${r.lido?"Marcar como não lido":"Marcar como lido"}</button>
         <button class="btn sm danger" onclick="apagarRecado('${r.id}')">Excluir</button>

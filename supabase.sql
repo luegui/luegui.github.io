@@ -28,10 +28,11 @@ create policy "admin gerencia presentes" on public.presentes
 create table if not exists public.recados (
   id            uuid primary key default gen_random_uuid(),
   presente_id   uuid references public.presentes(id) on delete set null,
-  presente_nome text check (char_length(presente_nome) <= 120),
+  presente_nome text check (char_length(presente_nome) <= 1000),
   valor         numeric(10,2) check (valor >= 0 and valor < 100000),
   nome          text not null check (char_length(nome) between 1 and 80),
-  mensagem      text not null check (char_length(mensagem) between 1 and 1000),
+  mensagem      text not null default '' check (char_length(mensagem) <= 1000),
+  itens         jsonb check (itens is null or (jsonb_typeof(itens) = 'array' and jsonb_array_length(itens) <= 100)),
   lido          boolean not null default false,
   criado_em     timestamptz not null default now()
 );
