@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel · Luana & Guilherme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<style>
+  :root{--cream:#faf6ef;--paper:#fffdf9;--sage:#7d8f74;--sage-d:#56664f;--gold:#b8955a;--ink:#2f2b26;--muted:#7a7268;--line:#e6ddcf;--red:#a24b3b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,sans-serif;font-weight:300;color:var(--ink);background:var(--cream);line-height:1.5;min-height:100vh}
+  h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;color:var(--sage-d)}
+  .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--sage);color:var(--sage-d);background:transparent;border-radius:999px;padding:8px 18px;font:inherit;font-size:14px;cursor:pointer;text-decoration:none;transition:.15s;white-space:nowrap}
+  .btn:hover{background:var(--sage);color:#fff}
+  .btn.solid{background:var(--sage);color:#fff}.btn.solid:hover{background:var(--sage-d)}
+  .btn.sm{padding:5px 12px;font-size:13px}
+  .btn.danger{border-color:#d9b3aa;color:var(--red)}.btn.danger:hover{background:var(--red);color:#fff;border-color:var(--red)}
+  .btn:disabled{opacity:.5;cursor:default}
+  input,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px;background:var(--paper);color:var(--ink)}
+  input:focus,textarea:focus{outline:2px solid var(--sage);outline-offset:-1px}
+  label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+  .hidden{display:none!important}
+  .msg{font-size:14px;margin-top:10px;color:var(--red)}
+
+  /* login */
+  #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .login-box{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:36px 30px;width:100%;max-width:380px;text-align:center}
+  .login-box h1{font-size:40px}.login-box p{color:var(--muted);margin-bottom:12px}
+  .login-box form{text-align:left}.login-box .btn{width:100%;justify-content:center;margin-top:18px}
+
+  /* app */
+  header{background:var(--paper);border-bottom:1px solid var(--line);padding:14px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
+  header h1{font-size:26px;flex:1}
+  .tabs{display:flex;gap:6px}
+  .tab{border:0;background:none;font:inherit;font-size:14px;padding:8px 14px;border-radius:999px;cursor:pointer;color:var(--muted)}
+  .tab.on{background:#eef1e8;color:var(--sage-d);font-weight:600}
+  .tab .badge{background:var(--gold);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;margin-left:4px}
+  main{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:24px}
+  .stat{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+  .stat b{display:block;font-family:"Cormorant Garamond",serif;font-size:34px;font-weight:600;color:var(--sage-d);line-height:1.1}
+  .stat span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .toolbar h2{font-size:30px}
+  .vazio{text-align:center;color:var(--muted);padding:50px 10px;background:var(--paper);border:1px dashed var(--line);border-radius:16px}
+
+  .recado{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:12px;position:relative}
+  .recado.novo{border-left:4px solid var(--gold)}
+  .recado .topo{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+  .recado .quem{font-weight:600}
+  .recado .quando{font-size:12px;color:var(--muted)}
+  .recado .presente{font-size:13px;color:var(--sage-d);margin:2px 0 8px}
+  .recado .presente b{color:var(--gold)}
+  .recado .texto{white-space:pre-wrap;font-family:"Cormorant Garamond",serif;font-size:20px;line-height:1.4}
+  .recado .acoes{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
+
+  .item{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;display:flex;gap:14px;align-items:center}
+  .item.off .thumb,.item.off .info{opacity:.5}
+  .thumb{width:64px;height:64px;border-radius:12px;background:#f1ece2;display:flex;align-items:center;justify-content:center;font-size:30px;flex-shrink:0;overflow:hidden}
+  .thumb img{width:100%;height:100%;object-fit:cover}
+  .item .info{flex:1;min-width:0}
+  .item .nome{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+  .item .desc{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .item .valor{font-family:"Cormorant Garamond",serif;font-size:22px;color:var(--gold);font-weight:600}
+  .item .acoes{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .ordem{display:flex;flex-direction:column;gap:2px}
+  .ordem button{border:1px solid var(--line);background:var(--paper);border-radius:6px;width:28px;height:24px;cursor:pointer;color:var(--muted)}
+  .ordem button:disabled{opacity:.3;cursor:default}
+  .tag{font-size:11px;background:#eee6d8;color:var(--muted);padding:2px 8px;border-radius:999px;margin-left:6px;font-weight:400}
+
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(40,35,28,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .box{background:var(--paper);border-radius:22px;max-width:480px;width:100%;padding:26px;max-height:94vh;overflow:auto}
+  .box h2{font-size:30px;margin-bottom:4px}
+  .row{display:grid;grid-template-columns:90px 1fr;gap:12px}
+  .img-area{display:flex;gap:14px;align-items:center}
+  .preview{width:120px;height:120px;border-radius:14px;background:#f1ece2;border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:44px;overflow:hidden;flex-shrink:0}
+  .preview img{width:100%;height:100%;object-fit:cover}
+  .img-area .btns{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+  .check{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:var(--ink)}
+  .check input{width:auto}
+  .box .fim{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--sage-d);color:#fff;padding:10px 20px;border-radius:999px;font-size:14px;opacity:0;transition:.3s;z-index:60;pointer-events:none}
+  .toast.show{opacity:1}
+  @media (max-width:600px){.item{flex-wrap:wrap}.item .acoes{width:100%}header h1{font-size:22px}}
+</style>
+</head>
+<body>
+
+<div id="semConfig" class="hidden" style="max-width:520px;margin:80px auto;padding:20px;text-align:center">
+  <h1 style="font-size:34px">Painel ainda não configurado</h1>
+  <p style="color:var(--muted);margin-top:10px">Preencha <code>supabase-config.js</code> com a URL e a chave do seu projeto Supabase.</p>
+</div>
+
+<!-- LOGIN -->
+<div id="login" class="hidden">
+  <div class="login-box">
+    <h1>Painel</h1>
+    <p>Luana & Guilherme</p>
+    <form id="loginForm">
+      <label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required>
+      <label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required>
+      <button class="btn solid" type="submit" id="loginBtn">Entrar</button>
+      <p class="msg hidden" id="loginErro"></p>
+    </form>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <header>
+    <h1>Painel · Luana & Guilherme</h1>
+    <nav class="tabs">
+      <button class="tab on" data-tab="recados">Recados<span class="badge hidden" id="badge"></span></button>
+      <button class="tab" data-tab="presentes">Presentes</button>
+    </nav>
+    <a class="btn sm" href="./" target="_blank">Ver site ↗</a>
+    <button class="btn sm" id="sair">Sair</button>
+  </header>
+  <main>
+    <section id="tab-recados">
+      <div class="stats">
+        <div class="stat"><b id="stTotal">0</b><span>Recados</span></div>
+        <div class="stat"><b id="stNovos">0</b><span>Não lidos</span></div>
+        <div class="stat"><b id="stSoma">R$ 0</b><span>Valor informado</span></div>
+      </div>
+      <div class="toolbar">
+        <h2>Recados</h2>
+        <button class="btn sm" id="lerTodos">Marcar todos como lidos</button>
+      </div>
+      <div id="listaRecados"></div>
+      <p style="font-size:12px;color:var(--muted);margin-top:14px">O valor é o do presente que o convidado escolheu. Confira os Pix recebidos no extrato do banco.</p>
+    </section>
+
+    <section id="tab-presentes" class="hidden">
+      <div class="toolbar">
+        <h2>Presentes</h2>
+        <button class="btn solid" id="novo">+ Novo presente</button>
+      </div>
+      <div id="listaPresentes"></div>
+    </section>
+  </main>
+</div>
+
+<!-- MODAL PRESENTE -->
+<div class="modal hidden" id="modal">
+  <form class="box" id="giftForm">
+    <h2 id="mTitulo">Novo presente</h2>
+    <label>Imagem (quadrada, opcional)</label>
+    <div class="img-area">
+      <div class="preview" id="preview">🎁</div>
+      <div class="btns">
+        <label class="btn sm" style="margin:0">Escolher imagem<input type="file" id="arquivo" accept="image/*" class="hidden"></label>
+        <button type="button" class="btn sm danger hidden" id="tirarImg">Remover imagem</button>
+        <span style="font-size:12px;color:var(--muted)">Cortamos no centro em formato quadrado. Sem imagem, aparece o emoji.</span>
+      </div>
+    </div>
+    <div class="row">
+      <div><label for="fEmoji">Emoji</label><input id="fEmoji" maxlength="8" value="🎁" style="text-align:center;font-size:22px"></div>
+      <div><label for="fNome">Nome do presente</label><input id="fNome" maxlength="120" required></div>
+    </div>
+    <label for="fDesc">Descrição</label><textarea id="fDesc" rows="2" maxlength="300"></textarea>
+    <label for="fValor">Valor (R$)</label><input id="fValor" type="number" min="1" step="0.01" inputmode="decimal" required>
+    <label class="check"><input type="checkbox" id="fAtivo" checked> Mostrar no site</label>
+    <p class="msg hidden" id="giftErro"></p>
+    <div class="fim">
+      <button type="button" class="btn" id="cancelar">Cancelar</button>
+      <button type="submit" class="btn solid" id="salvar">Salvar</button>
+    </div>
+  </form>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const brl = v => Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const show = (el, on) => el.classList.toggle("hidden", !on);
+function toast(t){ const el=$("toast"); el.textContent=t; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2200); }
+
+if (!window.SUPABASE_URL || !window.SUPABASE_ANON_KEY){ show($("semConfig"), true); throw new Error("Supabase não configurado"); }
+const sb = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+const BUCKET = "presentes";
+
+/* ---------- autenticação ---------- */
+async function iniciar(){
+  const { data:{ session } } = await sb.auth.getSession();
+  if (session) entrarApp(); else show($("login"), true);
+}
+$("loginForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  $("loginBtn").disabled = true; show($("loginErro"), false);
+  const { error } = await sb.auth.signInWithPassword({ email:$("email").value.trim(), password:$("senha").value });
+  $("loginBtn").disabled = false;
+  if (error){ $("loginErro").textContent = "E-mail ou senha incorretos."; show($("loginErro"), true); return; }
+  $("senha").value = "";
+  entrarApp();
+});
+$("sair").onclick = async ()=>{ await sb.auth.signOut(); location.reload(); };
+function entrarApp(){ show($("login"), false); show($("app"), true); carregarRecados(); carregarPresentes(); }
+
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on", x===b));
+  show($("tab-recados"), b.dataset.tab==="recados"); show($("tab-presentes"), b.dataset.tab==="presentes");
+});
+
+/* ---------- recados ---------- */
+let RECADOS = [];
+async function carregarRecados(){
+  const { data, error } = await sb.from("recados").select("*").order("criado_em", { ascending:false });
+  if (error){ $("listaRecados").innerHTML = `<div class="vazio">Erro ao carregar recados: ${esc(error.message)}</div>`; return; }
+  RECADOS = data; renderRecados();
+}
+function renderRecados(){
+  const novos = RECADOS.filter(r=>!r.lido).length;
+  $("stTotal").textContent = RECADOS.length; $("stNovos").textContent = novos;
+  $("stSoma").textContent = brl(RECADOS.reduce((s,r)=>s+Number(r.valor||0),0));
+  $("badge").textContent = novos; show($("badge"), novos>0);
+  $("lerTodos").disabled = novos===0;
+  if (!RECADOS.length){ $("listaRecados").innerHTML = `<div class="vazio">Nenhum recado ainda. Eles aparecem aqui assim que os convidados enviarem 💌</div>`; return; }
+  $("listaRecados").innerHTML = RECADOS.map(r=>`
+    <div class="recado ${r.lido?"":"novo"}">
+      <div class="topo"><span class="quem">${esc(r.nome)}</span>
+        <span class="quando">${new Date(r.criado_em).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})}</span></div>
+      <div class="presente">🎁 ${esc(r.presente_nome || "—")}${r.valor ? ` · <b>${brl(r.valor)}</b>` : ""}</div>
+      <div class="texto">${esc(r.mensagem)}</div>
+      <div class="acoes">
+        <button class="btn sm" onclick="marcarLido('${r.id}', ${!r.lido})">${r.lido?"Marcar como não lido":"Marcar como lido"}</button>
+        <button class="btn sm danger" onclick="apagarRecado('${r.id}')">Excluir</button>
+      </div>
+    </div>`).join("");
+}
+async function marcarLido(id, lido){
+  const { error } = await sb.from("recados").update({ lido }).eq("id", id);
+  if (error) return toast("Erro: "+error.message);
+  RECADOS.find(r=>r.id===id).lido = lido; renderRecados();
+}
+async function apagarRecado(id){
+  if (!confirm("Excluir este recado? Não dá para desfazer.")) return;
+  const { error } = await sb.from("recados").delete().eq("id", id);
+  if (error) return toast("Erro: "+error.message);
+  RECADOS = RECADOS.filter(r=>r.id!==id); renderRecados(); toast("Recado excluído");
+}
+$("lerTodos").onclick = async ()=>{
+  const ids = RECADOS.filter(r=>!r.lido).map(r=>r.id);
+  const { error } = await sb.from("recados").update({ lido:true }).in("id", ids);
+  if (error) return toast("Erro: "+error.message);
+  RECADOS.forEach(r=>r.lido=true); renderRecados();
+};
+
+/* ---------- presentes ---------- */
+let PRESENTES = [];
+async function carregarPresentes(){
+  const { data, error } = await sb.from("presentes").select("*").order("ordem").order("criado_em");
+  if (error){ $("listaPresentes").innerHTML = `<div class="vazio">Erro ao carregar presentes: ${esc(error.message)}</div>`; return; }
+  PRESENTES = data; renderPresentes();
+}
+function renderPresentes(){
+  if (!PRESENTES.length){ $("listaPresentes").innerHTML = `<div class="vazio">Nenhum presente cadastrado. Clique em “Novo presente”.</div>`; return; }
+  $("listaPresentes").innerHTML = PRESENTES.map((p,i)=>`
+    <div class="item ${p.ativo?"":"off"}">
+      <div class="ordem">
+        <button title="Subir" onclick="mover(${i},-1)" ${i===0?"disabled":""}>▲</button>
+        <button title="Descer" onclick="mover(${i},1)" ${i===PRESENTES.length-1?"disabled":""}>▼</button>
+      </div>
+      <div class="thumb">${p.imagem_url ? `<img src="${esc(p.imagem_url)}" alt="">` : esc(p.emoji)}</div>
+      <div class="info">
+        <div class="nome">${esc(p.nome)}${p.ativo?"":'<span class="tag">oculto</span>'}</div>
+        <div class="desc">${esc(p.descricao)}</div>
+        <div class="valor">${brl(p.valor)}</div>
+      </div>
+      <div class="acoes">
+        <button class="btn sm" onclick="alternarAtivo(${i})">${p.ativo?"Ocultar":"Mostrar"}</button>
+        <button class="btn sm" onclick="editar(${i})">Editar</button>
+        <button class="btn sm danger" onclick="apagarPresente(${i})">Excluir</button>
+      </div>
+    </div>`).join("");
+}
+async function mover(i, d){
+  const a = PRESENTES[i], b = PRESENTES[i+d]; if (!b) return;
+  // renumera tudo para garantir ordem única, depois troca os dois
+  PRESENTES.splice(i,1); PRESENTES.splice(i+d,0,a);
+  renderPresentes();
+  const updates = PRESENTES.map((p,idx)=>({p, ordem:idx+1})).filter(x=>x.p.ordem!==x.ordem);
+  for (const {p, ordem} of updates){
+    const { error } = await sb.from("presentes").update({ ordem }).eq("id", p.id);
+    if (error){ toast("Erro ao reordenar: "+error.message); return carregarPresentes(); }
+    p.ordem = ordem;
+  }
+}
+async function alternarAtivo(i){
+  const p = PRESENTES[i];
+  const { error } = await sb.from("presentes").update({ ativo: !p.ativo }).eq("id", p.id);
+  if (error) return toast("Erro: "+error.message);
+  p.ativo = !p.ativo; renderPresentes(); toast(p.ativo ? "Agora aparece no site" : "Oculto do site");
+}
+function caminhoImagem(url){ const m = url && url.split(`/object/public/${BUCKET}/`)[1]; return m ? decodeURIComponent(m.split("?")[0]) : null; }
+async function apagarImagem(url){ const c = caminhoImagem(url); if (c) await sb.storage.from(BUCKET).remove([c]); }
+async function apagarPresente(i){
+  const p = PRESENTES[i];
+  if (!confirm(`Excluir “${p.nome}”? Não dá para desfazer.\n(Se só quiser tirar do site, use “Ocultar”.)`)) return;
+  const { error } = await sb.from("presentes").delete().eq("id", p.id);
+  if (error) return toast("Erro: "+error.message);
+  await apagarImagem(p.imagem_url);
+  PRESENTES.splice(i,1); renderPresentes(); toast("Presente excluído");
+}
+
+/* ---------- formulário (criar/editar) ---------- */
+let editando = null;     // presente sendo editado (ou null = novo)
+let novaImagem = null;   // Blob recortado
+let removerImagem = false;
+function abrirForm(p){
+  editando = p; novaImagem = null; removerImagem = false;
+  $("mTitulo").textContent = p ? "Editar presente" : "Novo presente";
+  $("fEmoji").value = p?.emoji || "🎁"; $("fNome").value = p?.nome || "";
+  $("fDesc").value = p?.descricao || ""; $("fValor").value = p?.valor ?? "";
+  $("fAtivo").checked = p ? p.ativo : true; $("arquivo").value = ""; show($("giftErro"), false);
+  setPreview(p?.imagem_url || null);
+  show($("modal"), true); setTimeout(()=>$("fNome").focus(), 50);
+}
+function setPreview(src){
+  $("preview").innerHTML = src ? `<img src="${esc(src)}" alt="">` : esc($("fEmoji").value || "🎁");
+  show($("tirarImg"), !!src);
+}
+$("fEmoji").addEventListener("input", ()=>{ if (!$("preview").querySelector("img")) setPreview(null); });
+$("novo").onclick = ()=>abrirForm(null);
+function editar(i){ abrirForm(PRESENTES[i]); }
+$("cancelar").onclick = ()=>show($("modal"), false);
+$("modal").addEventListener("click", e=>{ if (e.target === $("modal")) show($("modal"), false); });
+document.addEventListener("keydown", e=>{ if (e.key==="Escape") show($("modal"), false); });
+
+// recorta a imagem no centro em quadrado 800x800 e comprime em JPEG
+function recortarQuadrado(file, lado = 800){
+  return new Promise((ok, falha)=>{
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = ()=>{
+      const s = Math.min(img.naturalWidth, img.naturalHeight);
+      const sx = (img.naturalWidth - s)/2, sy = (img.naturalHeight - s)/2;
+      const out = Math.min(lado, s);
+      const c = document.createElement("canvas"); c.width = c.height = out;
+      const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0,0,out,out);
+      ctx.drawImage(img, sx, sy, s, s, 0, 0, out, out);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => b ? ok(b) : falha(new Error("falha ao gerar imagem")), "image/jpeg", 0.85);
+    };
+    img.onerror = ()=>{ URL.revokeObjectURL(url); falha(new Error("arquivo de imagem inválido")); };
+    img.src = url;
+  });
+}
+$("arquivo").addEventListener("change", async e=>{
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    novaImagem = await recortarQuadrado(f); removerImagem = false;
+    setPreview(URL.createObjectURL(novaImagem));
+  } catch(err){ toast("Não consegui ler essa imagem"); }
+});
+$("tirarImg").onclick = ()=>{ novaImagem = null; removerImagem = true; $("arquivo").value = ""; setPreview(null); };
+
+$("giftForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const valor = parseFloat(String($("fValor").value).replace(",", "."));
+  if (!(valor > 0)){ $("giftErro").textContent = "Informe um valor maior que zero."; show($("giftErro"), true); return; }
+  $("salvar").disabled = true; $("salvar").textContent = "Salvando…"; show($("giftErro"), false);
+  try {
+    const dados = {
+      emoji: $("fEmoji").value.trim() || "🎁", nome: $("fNome").value.trim(),
+      descricao: $("fDesc").value.trim(), valor: Math.round(valor*100)/100, ativo: $("fAtivo").checked,
+    };
+    const antiga = editando?.imagem_url || null;
+    if (novaImagem){
+      const caminho = `${crypto.randomUUID()}.jpg`;
+      const { error } = await sb.storage.from(BUCKET).upload(caminho, novaImagem, { contentType:"image/jpeg", cacheControl:"31536000" });
+      if (error) throw error;
+      dados.imagem_url = sb.storage.from(BUCKET).getPublicUrl(caminho).data.publicUrl;
+    } else if (removerImagem) dados.imagem_url = null;
+
+    if (editando){
+      const { error } = await sb.from("presentes").update(dados).eq("id", editando.id);
+      if (error) throw error;
+    } else {
+      dados.ordem = PRESENTES.reduce((m,p)=>Math.max(m,p.ordem), 0) + 1;
+      const { error } = await sb.from("presentes").insert(dados);
+      if (error) throw error;
+    }
+    if (antiga && (novaImagem || removerImagem)) await apagarImagem(antiga);
+    show($("modal"), false); toast(editando ? "Presente atualizado" : "Presente criado"); carregarPresentes();
+  } catch(err){
+    $("giftErro").textContent = "Erro ao salvar: " + (err.message || err); show($("giftErro"), true);
+  } finally { $("salvar").disabled = false; $("salvar").textContent = "Salvar"; }
+});
+
+iniciar();
+</script>
+</body>
+</html>
