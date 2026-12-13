@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ana & Pedro · Nosso Casamento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+/* =====================================================================
+   EDITE AQUI ✏️  — todos os dados do site ficam neste bloco
+   ===================================================================== */
+const CONFIG = {
+  noivo1: "Luana",
+  noivo2: "Guilherme",
+  dataISO: "2027-09-24T16:00:00-03:00",      // data e hora da cerimônia (horário a confirmar)
+  frase: "Depois de muitos cafés, viagens e algumas discussões sobre a louça, decidimos que é pra sempre.",
+  historia: "Escreva aqui um pouquinho da história de vocês: como se conheceram, o pedido, o que quiserem contar. E queremos você lá!",
+
+  cerimonia: {
+    nome: "Espaço Aloha - Festas & Eventos",
+    endereco: "Rua José da Costa Ribeiro, 77 - Vila Juvenal, Cruzeiro - SP",
+    horario: "16h00",
+  },
+  recepcao: null,   // null = cerimônia e recepção no mesmo lugar
+  dressCode: "Esporte fino. Cores claras são bem-vindas — só deixa o branco pra noiva 😉",
+
+  // ---------- PIX ----------
+  pix: {
+    chave: "b60c6181-50aa-46eb-9159-df1d2762fb5e",   // chave aleatória
+    nome: "GUILHERME SIMOES ROQUE",  // nome do titular (até 25 caracteres)
+    cidade: "RIBEIRAO PRETO",        // cidade do titular (até 15 caracteres)
+  },
+
+  // WhatsApp para confirmação de presença (só números, com DDI 55)
+  whatsapp: "5511999999999",
+  rsvpAte: "15 de agosto de 2027",
+
+  // ---------- LISTA DE PRESENTES ----------
+  presentes: [
+    { emoji: "☕", nome: "Primeiro café da manhã de casados", desc: "Com pão de queijo. Ele paga dessa vez.", valor: 80 },
+    { emoji: "🙉", nome: "Fundo anti-ronco", desc: "Tampões de ouvido vitalícios para a noiva.", valor: 60 },
+    { emoji: "🪑", nome: "Montar o primeiro móvel sem brigar", desc: "Inclui terapia de casal pós-manual de instruções.", valor: 120 },
+    { emoji: "🕺", nome: "Garantia de que o noivo vai dançar", desc: "Pelo menos uma música. Prometido em cartório.", valor: 100 },
+    { emoji: "🍽️", nome: "Seguro contra discussão pela louça", desc: "Cobertura total. Franquia: lavar as panelas.", valor: 90 },
+    { emoji: "✈️", nome: "Upgrade pra janelinha no avião", desc: "Pra lua de mel começar com vista.", valor: 150 },
+    { emoji: "🕯️", nome: "Jantar à luz de velas na lua de mel", desc: "Vinho incluso, a conta não.", valor: 250 },
+    { emoji: "🤿", nome: "Mergulho na lua de mel", desc: "Ela vai ver peixes. Ele vai fingir que não tem medo.", valor: 400 },
+    { emoji: "🐶", nome: "Ajuda para adotar nosso futuro pet", desc: "Nome ainda em votação (aceitamos sugestões).", valor: 300 },
+    { emoji: "📺", nome: "Um ano de streaming", desc: "Decidir o que assistir não está incluso.", valor: 240 },
+    { emoji: "🙊", nome: "Vale-taxa de \"eu avisei\"", desc: "Uso único. Escolha bem o momento.", valor: 50 },
+    { emoji: "🧾", nome: "Pra noiva não ver o boleto do buffet", desc: "Paz conjugal não tem preço. Mas tem valor.", valor: 500 },
+  ],
+};
+</script>
+<style>
+  :root{
+    --cream:#faf6ef; --paper:#fffdf9; --sage:#7d8f74; --sage-d:#56664f;
+    --gold:#b8955a; --ink:#2f2b26; --muted:#7a7268; --line:#e6ddcf;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:Inter,system-ui,sans-serif;font-weight:300;color:var(--ink);background:var(--cream);line-height:1.6}
+  h1,h2,h3,.serif{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400}
+  a{color:inherit}
+  nav{position:sticky;top:0;z-index:20;background:rgba(250,246,239,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;justify-content:center;gap:28px;padding:14px;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+  nav a{text-decoration:none;color:var(--muted)} nav a:hover{color:var(--sage-d)}
+  header{min-height:88vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 20px;
+    background:radial-gradient(ellipse at top,#eef1e8 0%,var(--cream) 60%)}
+  header{position:relative;overflow:hidden}
+  header>*{position:relative;z-index:1}
+  .ramo{position:absolute;z-index:0;width:clamp(180px,30vw,360px);opacity:.55;pointer-events:none}
+  .ramo.tl{top:-20px;left:-30px;transform:rotate(10deg)}
+  .ramo.br{bottom:-30px;right:-30px;transform:rotate(190deg)}
+  .divider{width:auto;height:auto;background:none;margin:10px auto 6px;display:flex;justify-content:center}
+  .divider svg{width:120px;height:24px}
+  .kicker{letter-spacing:.3em;text-transform:uppercase;font-size:12px;color:var(--gold)}
+  header h1{font-size:clamp(56px,11vw,120px);line-height:1;margin:18px 0 8px;color:var(--sage-d)}
+  header h1 em{font-style:italic;color:var(--gold);font-size:.7em;padding:0 .15em}
+  .date{font-size:22px;letter-spacing:.08em}
+  .frase{max-width:520px;margin:22px auto 36px;color:var(--muted);font-style:italic;font-family:"Cormorant Garamond",serif;font-size:21px}
+  .countdown{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .countdown div{background:var(--paper);border:1px solid var(--line);border-radius:14px;width:88px;padding:14px 0}
+  .countdown b{display:block;font-family:"Cormorant Garamond",serif;font-size:38px;font-weight:600;color:var(--sage-d);line-height:1}
+  .countdown span{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+  section{max-width:1040px;margin:0 auto;padding:90px 22px}
+  section>h2{font-size:clamp(38px,6vw,54px);text-align:center;color:var(--sage-d)}
+  section>.sub{text-align:center;color:var(--muted);max-width:560px;margin:8px auto 46px}
+  .divider{width:60px;height:1px;background:var(--gold);margin:14px auto}
+  .historia p{max-width:640px;margin:0 auto;text-align:center;font-size:18px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:30px;text-align:center}
+  .card h3{font-size:30px;color:var(--sage-d)} .card .hora{font-size:15px;color:var(--gold);letter-spacing:.15em;text-transform:uppercase;margin:4px 0 12px}
+  .card p{color:var(--muted);margin-bottom:18px}
+  .btn{display:inline-block;border:1px solid var(--sage);color:var(--sage-d);background:transparent;border-radius:999px;padding:10px 22px;font:inherit;font-size:14px;cursor:pointer;text-decoration:none;transition:.2s}
+  .btn:hover{background:var(--sage);color:#fff}
+  .btn.solid{background:var(--sage);color:#fff} .btn.solid:hover{background:var(--sage-d)}
+  .dress{margin-top:22px;text-align:center;background:#f1ece2;border-radius:18px;padding:24px}
+  .dress b{font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:600;color:var(--sage-d);display:block}
+  .gifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+  .gift{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:24px 20px;display:flex;flex-direction:column;cursor:pointer;transition:transform .2s, box-shadow .2s;text-align:left}
+  .gift:hover{transform:translateY(-4px);box-shadow:0 12px 30px -16px rgba(60,50,30,.35)}
+  .gift .e{font-size:38px} .gift h3{font-size:22px;line-height:1.2;margin:10px 0 6px;font-weight:600}
+  .gift p{font-size:14px;color:var(--muted);flex:1}
+  .gift .v{margin-top:14px;display:flex;justify-content:space-between;align-items:center}
+  .gift .v b{font-family:"Cormorant Garamond",serif;font-size:26px;color:var(--gold);font-weight:600}
+  .gift .v{flex-direction:column;align-items:flex-start;gap:2px} .gift .v b{white-space:nowrap}
+  .gift .v span{white-space:nowrap;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--sage-d)}
+  .gift.livre{background:var(--sage);color:#fff;border-color:var(--sage)} .gift.livre p,.gift.livre .v span{color:#eef1e8} .gift.livre .v b{color:#fff}
+  .rsvp{text-align:center}
+  footer{text-align:center;padding:50px 20px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+  footer .serif{font-size:32px;color:var(--sage-d)}
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(40,35,28,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .modal.open{display:flex}
+  .box{background:var(--paper);border-radius:22px;max-width:420px;width:100%;padding:30px 26px;text-align:center;position:relative;max-height:94vh;overflow:auto;animation:pop .25s ease}
+  @keyframes pop{from{transform:scale(.94);opacity:0}}
+  .close{position:absolute;top:12px;right:16px;background:none;border:0;font-size:26px;cursor:pointer;color:var(--muted)}
+  .box h3{font-size:28px;color:var(--sage-d);line-height:1.15}
+  .box .valor{font-family:"Cormorant Garamond",serif;font-size:40px;color:var(--gold);font-weight:600;margin:6px 0}
+  #qr{margin:10px auto;width:230px;height:230px} #qr svg,#qr img{width:100%;height:100%}
+  .copia{display:flex;gap:8px;margin:14px 0}
+  .copia input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px;font:12px monospace;color:var(--muted);background:var(--cream)}
+  .livre-in{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px 0}
+  .livre-in input{width:140px;font:600 30px "Cormorant Garamond",serif;text-align:center;border:0;border-bottom:2px solid var(--gold);background:none;color:var(--ink);outline:none}
+  .hint{font-size:13px;color:var(--muted)}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--sage-d);color:#fff;padding:10px 20px;border-radius:999px;font-size:14px;opacity:0;transition:.3s;z-index:60;pointer-events:none}
+  .toast.show{opacity:1}
+  @media (max-width:560px){nav{gap:14px;font-size:11px}.countdown div{width:72px}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#historia">Nós</a><a href="#dia">O Dia</a><a href="#presentes">Presentes</a><a href="#rsvp">Presença</a>
+</nav>
+
+<header>
+  <svg class="ramo tl" viewBox="0 0 200 200" fill="none" stroke="#7d8f74" stroke-width="1.6" aria-hidden="true">
+    <path d="M10 190 C60 140 110 90 190 10"/>
+    <g fill="#7d8f74" fill-opacity=".35">
+      <path d="M40 160 c-20 -5 -30 -20 -28 -38 c18 4 28 20 28 38z"/><path d="M40 160 c5 -20 20 -30 38 -28 c-4 18 -20 28 -38 28z"/>
+      <path d="M75 125 c-20 -5 -30 -20 -28 -38 c18 4 28 20 28 38z"/><path d="M75 125 c5 -20 20 -30 38 -28 c-4 18 -20 28 -38 28z"/>
+      <path d="M110 90 c-18 -5 -27 -18 -25 -34 c16 4 25 18 25 34z"/><path d="M110 90 c5 -18 18 -27 34 -25 c-4 16 -18 25 -34 25z"/>
+      <path d="M145 55 c-15 -4 -23 -15 -21 -28 c13 3 21 15 21 28z"/><path d="M145 55 c4 -15 15 -23 28 -21 c-3 13 -15 21 -28 21z"/>
+    </g>
+    <circle cx="190" cy="10" r="4" fill="#b8955a" stroke="none"/>
+  </svg>
+  <svg class="ramo br" viewBox="0 0 200 200" fill="none" stroke="#7d8f74" stroke-width="1.6" aria-hidden="true">
+    <path d="M10 190 C60 140 110 90 190 10"/>
+    <g fill="#7d8f74" fill-opacity=".35">
+      <path d="M40 160 c-20 -5 -30 -20 -28 -38 c18 4 28 20 28 38z"/><path d="M40 160 c5 -20 20 -30 38 -28 c-4 18 -20 28 -38 28z"/>
+      <path d="M75 125 c-20 -5 -30 -20 -28 -38 c18 4 28 20 28 38z"/><path d="M75 125 c5 -20 20 -30 38 -28 c-4 18 -20 28 -38 28z"/>
+      <path d="M110 90 c-18 -5 -27 -18 -25 -34 c16 4 25 18 25 34z"/><path d="M110 90 c5 -18 18 -27 34 -25 c-4 16 -18 25 -34 25z"/>
+      <path d="M145 55 c-15 -4 -23 -15 -21 -28 c13 3 21 15 21 28z"/><path d="M145 55 c4 -15 15 -23 28 -21 c-3 13 -15 21 -28 21z"/>
+    </g>
+    <circle cx="190" cy="10" r="4" fill="#b8955a" stroke="none"/>
+  </svg>
+  <div class="kicker">Vamos nos casar</div>
+  <h1><span id="n1"></span><em>&</em><span id="n2"></span></h1>
+  <div class="date serif" id="dataExt"></div>
+  <p class="frase" id="frase"></p>
+  <div class="countdown" id="countdown"></div>
+</header>
+
+<section id="historia" class="historia">
+  <h2>Nossa história</h2><div class="divider"></div>
+  <p id="historiaTxt"></p>
+</section>
+
+<section id="dia">
+  <h2>O grande dia</h2><div class="divider"></div>
+  <p class="sub" id="diaSub"></p>
+  <div class="cards">
+    <div class="card"><div class="kicker" id="cKicker">Cerimônia</div><h3 id="cNome"></h3><div class="hora" id="cHora"></div><p id="cEnd"></p><a class="btn" id="cMapa" target="_blank" rel="noopener">Ver no mapa</a></div>
+    <div class="card" id="rCard"><div class="kicker">Recepção</div><h3 id="rNome"></h3><div class="hora" id="rHora"></div><p id="rEnd"></p><a class="btn" id="rMapa" target="_blank" rel="noopener">Ver no mapa</a></div>
+  </div>
+  <div class="dress"><b>Dress code</b><span id="dress"></span></div>
+  <p style="text-align:center;margin-top:24px"><a class="btn solid" id="agenda" target="_blank" rel="noopener">📅 Adicionar à agenda</a></p>
+</section>
+
+<section id="presentes">
+  <h2>Lista de presentes</h2><div class="divider"></div>
+  <p class="sub">Sua presença já é o maior presente. Mas se quiser nos mimar, escolha uma experiência abaixo — o pagamento cai direto no nosso Pix 💚</p>
+  <div class="gifts" id="gifts"></div>
+</section>
+
+<section id="rsvp" class="rsvp">
+  <h2>Confirme sua presença</h2><div class="divider"></div>
+  <p class="sub">Pedimos que confirme até <b id="rsvpAte"></b>, pra gente caprichar em tudo.</p>
+  <a class="btn solid" id="rsvpBtn" target="_blank" rel="noopener">Confirmar pelo WhatsApp</a>
+</section>
+
+<footer><div class="serif" id="foot"></div><p>Com amor, e até lá!</p></footer>
+
+<div class="modal" id="modal" onclick="if(event.target===this)fecharModal()">
+  <div class="box">
+    <button class="close" onclick="fecharModal()" aria-label="Fechar">×</button>
+    <div style="font-size:42px" id="mEmoji"></div>
+    <h3 id="mNome"></h3>
+    <div id="mValorWrap"><div class="valor" id="mValor"></div></div>
+    <div class="livre-in" id="mLivre" style="display:none"><span class="serif" style="font-size:30px">R$</span><input id="livreVal" type="number" min="1" step="1" placeholder="0" inputmode="decimal"></div>
+    <div id="qr"></div>
+    <p class="hint">Abra o app do seu banco, escolha <b>Pix → Ler QR Code</b><br>ou use o <b>Pix Copia e Cola</b>:</p>
+    <div class="copia"><input id="pixCode" readonly><button class="btn solid" onclick="copiar()">Copiar</button></div>
+    <a class="btn" id="mAvisar" target="_blank" rel="noopener">💌 Já fiz! Mandar um recado</a>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const brl = v => v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const data = new Date(CONFIG.dataISO);
+
+/* ---------- preenche textos ---------- */
+$("n1").textContent = CONFIG.noivo1; $("n2").textContent = CONFIG.noivo2;
+document.title = `${CONFIG.noivo1} & ${CONFIG.noivo2} · Nosso Casamento`;
+const dataLonga = data.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+$("dataExt").textContent = data.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"}).replace(/\//g," · ");
+$("frase").textContent = CONFIG.frase;
+$("historiaTxt").textContent = CONFIG.historia;
+$("diaSub").textContent = dataLonga.charAt(0).toUpperCase()+dataLonga.slice(1);
+const mapa = e => "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(e);
+if (!CONFIG.recepcao){
+  $("rCard").remove(); $("cKicker").textContent = "Cerimônia & Recepção";
+  document.querySelector(".cards").style.cssText = "max-width:520px;margin:0 auto;grid-template-columns:1fr";
+}
+for (const [p,o] of [["c",CONFIG.cerimonia],["r",CONFIG.recepcao]].filter(x=>x[1])){
+  $(p+"Nome").textContent=o.nome; $(p+"Hora").textContent=o.horario; $(p+"End").textContent=o.endereco; $(p+"Mapa").href=mapa(o.endereco);
+}
+$("dress").textContent = CONFIG.dressCode;
+$("rsvpAte").textContent = CONFIG.rsvpAte;
+$("foot").textContent = `${CONFIG.noivo1} & ${CONFIG.noivo2}`;
+const zap = msg => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`;
+$("rsvpBtn").href = zap(`Oi! Confirmo minha presença no casamento de ${CONFIG.noivo1} & ${CONFIG.noivo2} 🎉\nNome(s): `);
+{ // Google Agenda
+  const f = d => d.toISOString().replace(/[-:]|\.\d{3}/g,"");
+  const fim = new Date(data.getTime()+7*3600e3);
+  $("agenda").href = "https://calendar.google.com/calendar/render?action=TEMPLATE"
+    +"&text="+encodeURIComponent(`Casamento ${CONFIG.noivo1} & ${CONFIG.noivo2}`)
+    +"&dates="+f(data)+"/"+f(fim)+"&location="+encodeURIComponent(CONFIG.cerimonia.endereco);
+}
+
+/* ---------- ornamento dos títulos ---------- */
+document.querySelectorAll(".divider").forEach(d=>d.innerHTML=`<svg viewBox="0 0 120 24" fill="none" stroke="#b8955a" stroke-width="1"><path d="M0 12h44M76 12h44"/><path d="M60 4c-6 4-6 12 0 16c6-4 6-12 0-16z" fill="#7d8f74" fill-opacity=".4" stroke="#7d8f74"/><path d="M52 12c-4-3-8-3-10 0c2 3 6 3 10 0zM68 12c4-3 8-3 10 0c-2 3-6 3-10 0z" fill="#7d8f74" fill-opacity=".3" stroke="#7d8f74"/></svg>`);
+
+/* ---------- contagem regressiva ---------- */
+function tick(){
+  let s = Math.max(0,(data-Date.now())/1000);
+  const u = [["dias",86400],["horas",3600],["min",60],["seg",1]];
+  $("countdown").innerHTML = u.map(([n,d])=>{const v=Math.floor(s/d); s-=v*d; return `<div><b>${v}</b><span>${n}</span></div>`}).join("");
+}
+tick(); setInterval(tick,1000);
+
+/* ---------- Pix (BR Code EMV, padrão do Banco Central) ---------- */
+const semAcento = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9 ]/g,"").toUpperCase();
+const tlv = (id,v) => id + String(v.length).padStart(2,"0") + v;
+function crc16(str){
+  let crc = 0xFFFF;
+  for (let i=0;i<str.length;i++){
+    crc ^= str.charCodeAt(i) << 8;
+    for (let j=0;j<8;j++) crc = (crc & 0x8000) ? ((crc<<1) ^ 0x1021) & 0xFFFF : (crc<<1) & 0xFFFF;
+  }
+  return crc.toString(16).toUpperCase().padStart(4,"0");
+}
+function pixPayload(valor, txid){
+  const p = CONFIG.pix;
+  let s = tlv("00","01")
+    + tlv("26", tlv("00","br.gov.bcb.pix") + tlv("01",p.chave.trim()))
+    + tlv("52","0000") + tlv("53","986")
+    + (valor>0 ? tlv("54",valor.toFixed(2)) : "")
+    + tlv("58","BR")
+    + tlv("59",semAcento(p.nome).slice(0,25))
+    + tlv("60",semAcento(p.cidade).slice(0,15))
+    + tlv("62",tlv("05",(txid||"***").replace(/[^A-Za-z0-9]/g,"").slice(0,25)||"***"))
+    + "6304";
+  return s + crc16(s);
+}
+function renderQR(code){
+  const qr = qrcode(0,"M"); qr.addData(code); qr.make();
+  $("qr").innerHTML = qr.createSvgTag({cellSize:6, margin:2, scalable:true});
+  $("pixCode").value = code;
+}
+
+/* ---------- lista de presentes ---------- */
+let atual = null;
+$("gifts").innerHTML = CONFIG.presentes.map((g,i)=>`
+  <button class="gift" onclick="abrir(${i})">
+    <div class="e">${g.emoji}</div><h3>${g.nome}</h3><p>${g.desc}</p>
+    <div class="v"><b>${brl(g.valor)}</b><span>Presentear →</span></div>
+  </button>`).join("") + `
+  <button class="gift livre" onclick="abrir(-1)">
+    <div class="e">💝</div><h3>Valor do coração</h3><p>Escolha você quanto quer dar. Todo carinho conta!</p>
+    <div class="v"><b>R$ ?</b><span>Presentear →</span></div>
+  </button>`;
+
+function abrir(i){
+  const livre = i<0;
+  atual = livre ? {emoji:"💝",nome:"Valor do coração",valor:0} : CONFIG.presentes[i];
+  $("mEmoji").textContent = atual.emoji; $("mNome").textContent = atual.nome;
+  $("mValorWrap").style.display = livre?"none":""; $("mLivre").style.display = livre?"flex":"none";
+  $("mValor").textContent = brl(atual.valor);
+  if (livre){ $("livreVal").value=""; renderQR(pixPayload(0,"PRESENTE")); setTimeout(()=>$("livreVal").focus(),50); }
+  else renderQR(pixPayload(atual.valor,"PRESENTE"+(i+1)));
+  atualizarAvisar();
+  $("modal").classList.add("open"); document.body.style.overflow="hidden";
+}
+$("livreVal").addEventListener("input",e=>{
+  const v = parseFloat(String(e.target.value).replace(",","."))||0;
+  atual.valor = v; renderQR(pixPayload(v,"PRESENTE")); atualizarAvisar();
+});
+function atualizarAvisar(){
+  $("mAvisar").href = zap(`Oi ${CONFIG.noivo1} e ${CONFIG.noivo2}! Acabei de dar o presente "${atual.nome}"${atual.valor?` (${brl(atual.valor)})`:""} 🎁\nRecado: `);
+}
+function fecharModal(){ $("modal").classList.remove("open"); document.body.style.overflow=""; }
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") fecharModal(); });
+function copiar(){
+  const t=$("pixCode").value;
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{$("pixCode").select();document.execCommand("copy")});
+  const el=$("toast"); el.textContent="Código Pix copiado! Cole no app do seu banco 💚"; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),2500);
+}
+</script>
+</body>
+</html>
